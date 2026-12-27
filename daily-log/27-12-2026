@@ -1,0 +1,50 @@
+1. WHERE vs HAVING
+   WHERE filters individual rows before grouping, so it can't use aggregates like COUNT or SUM.
+   HAVING filters groups after GROUP BY, so it can use aggregates.
+
+2. Logical order of execution
+   FROM / JOIN, then WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. (FWGHSDOL)
+   This differs from the order you write them, because SELECT is written first but runs late.
+
+3. Why `referee_id != 2` misses NULL rows
+   Comparing NULL with anything gives NULL (unknown), not true, and WHERE keeps only rows that are true.
+   Fix: `WHERE referee_id != 2 OR referee_id IS NULL`.
+
+4. `= NULL` vs `IS NULL`
+   `= NULL` never returns true, because NULL isn't equal to anything, not even NULL.
+   `IS NULL` is the correct test for a missing value.
+
+5. INNER JOIN vs LEFT JOIN
+   INNER JOIN returns only rows that have a match in both tables.
+   LEFT JOIN returns every row from the left table, with NULLs for the right table where there is no match.
+   They differ when a left row has no match, such as an employee with no unique ID.
+
+6. Rows in A with no match in B
+   LEFT JOIN B ON the key, then add `WHERE b.key IS NULL`.
+   (A `NOT EXISTS` or `NOT IN` subquery also works.)
+
+7. DISTINCT
+   It removes duplicate rows from the result.
+   Use it when the same value can appear many times, like an author viewing their own articles on several days.
+
+8. COUNT(*) vs COUNT(column)
+   COUNT(*) counts all rows.
+   COUNT(column) counts only rows where that column is not NULL.
+
+9. AND vs OR
+   AND needs both conditions to be true; OR needs at least one.
+   AND is evaluated before OR, so without brackets `a OR b AND c` means `a OR (b AND c)`.
+   Use brackets to make the meaning clear.
+
+10. Table aliases in joins
+    They shorten queries and are required when both tables have a column with the same name,
+    so SQL knows which one you mean (e.g. e.id vs eu.id).
+    They are also required when you join a table to itself.
+
+11. LENGTH vs CHAR_LENGTH (MySQL)
+    LENGTH counts bytes and CHAR_LENGTH counts characters.
+    They give the same result for plain English text but differ for characters like emoji or accented letters.
+
+12. Using a SELECT alias in WHERE
+    No. WHERE runs before SELECT, so the alias doesn't exist yet.
+    You can use the alias in ORDER BY, which runs after SELECT. MySQL also allows it in GROUP BY and HAVING.
